@@ -127,3 +127,9 @@ def test_unreadable_file_is_skipped_instead_of_aborting(tmp_path, monkeypatch):
     report = corpus.corpus_report(tmp_path)
     assert report["files"] == 1
     assert report["skipped"] and report["skipped"][0]["path"] == "b.bin"
+
+def test_index_and_report_agree(tmp_path):
+    (tmp_path / "a.bin").write_bytes(b"same")
+    (tmp_path / "b.bin").write_bytes(b"same")
+    (tmp_path / "c.bin").write_bytes(b"other")
+    assert corpus.index_corpus(tmp_path) == corpus.corpus_report(tmp_path)["corpus"]

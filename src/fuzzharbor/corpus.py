@@ -88,23 +88,8 @@ def iter_corpus_files(directory: Path):
                 yield path
 
 
-def index_corpus(directory: Path) -> list[dict]:
-    """Index corpus files, grouped by content digest."""
-    seen: dict[str, list[str]] = {}
-    for path in iter_corpus_files(directory):
-        try:
-            sha = digest_file(path)
-        except OSError:
-            continue
-        seen.setdefault(sha, []).append(display_path(path, directory))
-    return [
-        {"sha256": sha, "paths": paths, "duplicates": len(paths) - 1}
-        for sha, paths in sorted(seen.items())
-    ]
-
-
-def corpus_report(directory: Path) -> dict:
-    """Return the corpus index together with data-quality information."""
+def _scan_corpus(directory: Path) -> tuple[dict[str, list[str]], list[dict]]:
+    """Group corpus files by digest, collecting unreadable files as skipped."""
     seen: dict[str, list[str]] = {}
     skipped: list[dict] = []
     for path in iter_corpus_files(directory):
@@ -114,10 +99,26 @@ def corpus_report(directory: Path) -> dict:
             skipped.append({"path": display_path(path, directory), "reason": str(exc.strerror or exc)})
             continue
         seen.setdefault(sha, []).append(display_path(path, directory))
-    rows = [
+    return seen, skipped
+
+
+def _rows(seen: dict[str, list[str]]) -> list[dict]:
+    return [
         {"sha256": sha, "paths": paths, "duplicates": len(paths) - 1}
         for sha, paths in sorted(seen.items())
     ]
+
+
+def index_corpus(directory: Path) -> list[dict]:
+    """Index corpus files, grouped by content digest."""
+    seen, _skipped = _scan_corpus(directory)
+    return _rows(seen)
+
+
+def corpus_report(directory: Path) -> dict:
+    """Return the corpus index together with data-quality information."""
+    seen, skipped = _scan_corpus(directory)
+    rows = _rows(seen)
     return {
         "files": sum(len(paths) for paths in seen.values()),
         "unique": len(rows),

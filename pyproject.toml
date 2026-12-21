@@ -4,10 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fuzzharbor"
-version = "0.2.0"
+version = "0.2.1"
 description = "A reproducible local fuzzing campaign manager and crash triage toolkit."
 requires-python = ">=3.11"
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/gravion-ux/fuzzharbor"
+Repository = "https://github.com/gravion-ux/fuzzharbor"
+Issues = "https://github.com/gravion-ux/fuzzharbor/issues"
 
 [project.scripts]
 fuzzharbor = "fuzzharbor.cli:main"

@@ -83,7 +83,7 @@ triage = crash_report(Path("crashes"))          # inventory + clusters + skipped
 `fuzzharbor.corpus.should_index(path, root)` is the scope decision helper: it skips
 version-control metadata and rejects every symbolic link. The package exports a
 stable public API (`fuzzharbor.__all__`) and reports its version as
-`fuzzharbor.__version__` (`0.2.0`).
+`fuzzharbor.__version__` (`0.2.1`).
 
 ## Safety and scope
 This MVP does not launch fuzzers or contact remote targets. It inspects local directories only, and it never follows a symbolic link. Integrations must be restricted to binaries and services explicitly owned or authorized by the operator.
